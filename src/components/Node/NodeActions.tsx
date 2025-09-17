@@ -30,11 +30,11 @@ const NodeActions: React.FC<NodeActionsProps> = ({
         appearance: 'primary' as const
       },
       {
-        label: 'Rename',
+        label: 'Edit',
         icon: <Edit16Regular />,
         onClick: onEdit,
         disabled: false,
-        tooltip: 'Rename this node (Enter)',
+        tooltip: 'Edit this node (Enter)',
         appearance: 'secondary' as const
       },
       {

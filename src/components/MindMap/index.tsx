@@ -70,6 +70,46 @@ const MindMap: React.FC<MindMapProps> = ({ themeMode, onThemeChange }) => {
     [nodes, selectedNode]
   );
 
+  const sortedNodes = useMemo(() => {
+    if (nodes.length === 0) {
+      return [] as MindMapNode[];
+    }
+
+    const nodeIndex = new Map<string, MindMapNode>();
+    nodes.forEach(node => nodeIndex.set(node.id, node));
+
+    const depthMap = new Map<string, number>();
+    const getDepth = (node: MindMapNode): number => {
+      const cached = depthMap.get(node.id);
+      if (cached !== undefined) {
+        return cached;
+      }
+
+      if (!node.parentId) {
+        depthMap.set(node.id, 0);
+        return 0;
+      }
+
+      const parent = nodeIndex.get(node.parentId);
+      if (!parent) {
+        depthMap.set(node.id, 0);
+        return 0;
+      }
+
+      const depth = getDepth(parent) + 1;
+      depthMap.set(node.id, depth);
+      return depth;
+    };
+
+    return [...nodes].sort((a, b) => {
+      const depthDiff = getDepth(b) - getDepth(a);
+      if (depthDiff !== 0) {
+        return depthDiff;
+      }
+      return 0;
+    });
+  }, [nodes]);
+
   const nodeAnimations = useMemo(() => {
     const animatedNodes = new Set<string>();
     connections.forEach(connection => {
@@ -115,7 +155,7 @@ const MindMap: React.FC<MindMapProps> = ({ themeMode, onThemeChange }) => {
         <ConnectionGroup nodes={nodes} connections={connections} />
 
         <g>
-          {nodes.map((node: MindMapNode) => (
+          {sortedNodes.map((node: MindMapNode) => (
             <g key={node.id}>
               <Node
                 node={node}

@@ -9,8 +9,37 @@ interface UsePanningParams {
   onDeselect?: () => void;
 }
 
+const VIEWBOX_STORAGE_KEY = 'mindmap-viewbox';
+
+const loadInitialViewBox = (): ViewBox => {
+  if (typeof window === 'undefined') {
+    return DEFAULT_VIEWBOX;
+  }
+
+  const raw = window.localStorage.getItem(VIEWBOX_STORAGE_KEY);
+  if (!raw) {
+    return DEFAULT_VIEWBOX;
+  }
+
+  try {
+    const parsed = JSON.parse(raw) as Partial<ViewBox>;
+    if (
+      typeof parsed.x === 'number' &&
+      typeof parsed.y === 'number' &&
+      typeof parsed.width === 'number' &&
+      typeof parsed.height === 'number'
+    ) {
+      return parsed as ViewBox;
+    }
+  } catch (error) {
+    console.error('Failed to parse viewBox from storage', error);
+  }
+
+  return DEFAULT_VIEWBOX;
+};
+
 export const usePanning = ({ svgRef, onDeselect }: UsePanningParams) => {
-  const [viewBox, setViewBox] = useState<ViewBox>(DEFAULT_VIEWBOX);
+  const [viewBox, setViewBox] = useState<ViewBox>(loadInitialViewBox);
   const [isPanning, setIsPanning] = useState(false);
   const [panStart, setPanStart] = useState({ x: 0, y: 0 });
 
@@ -103,6 +132,14 @@ export const usePanning = ({ svgRef, onDeselect }: UsePanningParams) => {
       }
     };
   }, [handleMouseMove, handleMouseUp, handleWheel, svgRef]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    window.localStorage.setItem(VIEWBOX_STORAGE_KEY, JSON.stringify(viewBox));
+  }, [viewBox]);
 
   return {
     isPanning,

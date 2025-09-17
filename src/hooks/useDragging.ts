@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { MouseEvent as ReactMouseEvent } from 'react';
 
+import { NodeService } from '../services/nodeService';
 import type { Node, ViewBox } from '../types/mindmap.types';
 
 interface UseDraggingParams {
@@ -20,6 +21,7 @@ export const useDragging = ({
 }: UseDraggingParams) => {
   const [dragging, setDragging] = useState<string | null>(null);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const [dragGroup, setDragGroup] = useState<Set<string>>(new Set());
 
   const handleNodeMouseDown = useCallback(
     (event: ReactMouseEvent<SVGGraphicsElement>, nodeId: string) => {
@@ -40,6 +42,7 @@ export const useDragging = ({
         x: (event.clientX - rect.left) * scale + viewBox.x - node.x,
         y: (event.clientY - rect.top) * scale + viewBox.y - node.y
       });
+      setDragGroup(NodeService.findDescendantIds(nodeId, nodes));
       onSelectNode(nodeId);
     },
     [nodes, onSelectNode, svgRef, viewBox]
@@ -53,24 +56,39 @@ export const useDragging = ({
 
       const rect = svgRef.current.getBoundingClientRect();
       const scale = viewBox.width / rect.width;
+      const targetX = (event.clientX - rect.left) * scale + viewBox.x - dragOffset.x;
+      const targetY = (event.clientY - rect.top) * scale + viewBox.y - dragOffset.y;
 
-      setNodes(prevNodes =>
-        prevNodes.map(node =>
-          node.id === dragging
+      setNodes(prevNodes => {
+        const anchorNode = prevNodes.find(node => node.id === dragging);
+        if (!anchorNode) {
+          return prevNodes;
+        }
+
+        const deltaX = targetX - anchorNode.x;
+        const deltaY = targetY - anchorNode.y;
+
+        if (deltaX === 0 && deltaY === 0) {
+          return prevNodes;
+        }
+
+        return prevNodes.map(node =>
+          dragGroup.has(node.id)
             ? {
                 ...node,
-                x: (event.clientX - rect.left) * scale + viewBox.x - dragOffset.x,
-                y: (event.clientY - rect.top) * scale + viewBox.y - dragOffset.y
+                x: node.x + deltaX,
+                y: node.y + deltaY
               }
             : node
-        )
-      );
+        );
+      });
     },
-    [dragOffset, dragging, setNodes, svgRef, viewBox]
+    [dragGroup, dragOffset, dragging, setNodes, svgRef, viewBox]
   );
 
   const handleMouseUp = useCallback(() => {
     setDragging(null);
+    setDragGroup(new Set());
   }, []);
 
   useEffect(() => {

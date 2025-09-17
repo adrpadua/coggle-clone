@@ -1,17 +1,90 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 
 import { COLORS } from '../constants';
 import type { Connection, Node } from '../types/mindmap.types';
 import { NodeService } from '../services/nodeService';
 
+const STORAGE_KEY = 'mindmap-state';
+
+interface PersistedState {
+  nodes: Node[];
+  connections: Connection[];
+}
+
+const createDefaultState = (): PersistedState => ({
+  nodes: [
+    {
+      id: 'root',
+      text: 'Central Idea',
+      x: 800,
+      y: 450,
+      parentId: null,
+      color: COLORS[0]
+    }
+  ],
+  connections: []
+});
+
+const loadPersistedState = (): PersistedState => {
+  if (typeof window === 'undefined') {
+    return createDefaultState();
+  }
+
+  const raw = window.localStorage.getItem(STORAGE_KEY);
+  if (!raw) {
+    return createDefaultState();
+  }
+
+  try {
+    const parsed = JSON.parse(raw) as Partial<PersistedState>;
+    const nodes = Array.isArray(parsed.nodes) && parsed.nodes.length > 0
+      ? parsed.nodes.map(node => ({
+          ...node,
+          color: node.color ?? COLORS[0]
+        }))
+      : createDefaultState().nodes;
+
+    if (!nodes.some(node => node.id === 'root')) {
+      nodes.unshift(createDefaultState().nodes[0]);
+    }
+
+    const connections = Array.isArray(parsed.connections)
+      ? parsed.connections.map(connection => ({
+          ...connection,
+          animated: false
+        }))
+      : createDefaultState().connections;
+
+    return { nodes, connections };
+  } catch (error) {
+    console.error('Failed to parse mind map state from storage', error);
+    return createDefaultState();
+  }
+};
+
 export const useMindMapState = () => {
-  const [nodes, setNodes] = useState<Node[]>([
-    { id: 'root', text: 'Central Idea', x: 800, y: 450, parentId: null, color: COLORS[0] }
-  ]);
-  const [connections, setConnections] = useState<Connection[]>([]);
+  const { nodes: initialNodes, connections: initialConnections } = loadPersistedState();
+  const [nodes, setNodes] = useState<Node[]>(initialNodes);
+  const [connections, setConnections] = useState<Connection[]>(initialConnections);
   const [selectedNode, setSelectedNode] = useState<string | null>(null);
   const [editingNode, setEditingNode] = useState<string | null>(null);
   const [editText, setEditText] = useState('');
+
+  useEffect(() => {
+    if (typeof window === 'undefined') {
+      return;
+    }
+
+    const payload: PersistedState = {
+      nodes,
+      connections: connections.map(connection => ({
+        ...connection,
+        animated: false
+      }))
+    };
+
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+  }, [connections, nodes]);
 
   const addNode = useCallback((parentId: string) => {
     let createdNode: Node | null = null;
