@@ -6,8 +6,35 @@ interface SvgDefinitionsProps {
 
 const SvgDefinitions: React.FC<SvgDefinitionsProps> = ({ colors }) => (
   <defs>
-    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <circle cx="20" cy="20" r="0.5" fill="#94a3b8" opacity="0.2" />
+    <pattern id="grid" width="80" height="80" patternUnits="userSpaceOnUse">
+      <rect
+        x="0"
+        y="0"
+        width="80"
+        height="80"
+        fill="var(--colorNeutralBackground2,#edebe9)"
+        opacity="0.35"
+      />
+      <path
+        d="M 80 0 L 0 0 0 80"
+        fill="none"
+        stroke="var(--colorNeutralStroke3,#d2d0ce)"
+        strokeWidth="0.5"
+      />
+      <path
+        d="M 40 0 L 40 80 M 0 40 L 80 40"
+        fill="none"
+        stroke="var(--colorNeutralStroke2,#c8c6c4)"
+        strokeWidth="0.5"
+        opacity="0.5"
+      />
+      <circle
+        cx="40"
+        cy="40"
+        r="1.2"
+        fill="var(--colorNeutralStroke1,#8a8886)"
+        opacity="0.2"
+      />
     </pattern>
 
     {colors.map((color, index) => (

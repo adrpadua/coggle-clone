@@ -22,7 +22,7 @@ export const useDragging = ({
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
 
   const handleNodeMouseDown = useCallback(
-    (event: ReactMouseEvent<SVGEllipseElement>, nodeId: string) => {
+    (event: ReactMouseEvent<SVGGraphicsElement>, nodeId: string) => {
       event.stopPropagation();
       const rect = svgRef.current?.getBoundingClientRect();
       if (!rect) {

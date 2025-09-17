@@ -1,14 +1,16 @@
+import { tokens } from '@fluentui/react-components';
+
 import type { ViewBox } from '../types/mindmap.types';
 
 export const COLORS = [
-  '#6366F1',
-  '#8B5CF6',
-  '#EC4899',
-  '#14B8A6',
-  '#10B981',
-  '#3B82F6',
-  '#F59E0B',
-  '#EF4444'
+  tokens.colorPaletteCornflowerBackground2,
+  tokens.colorPaletteLavenderBackground2,
+  tokens.colorPaletteGrapeBackground2,
+  tokens.colorPalettePumpkinBackground2,
+  tokens.colorPaletteSeafoamBackground2,
+  tokens.colorPaletteGoldBackground2,
+  tokens.colorPaletteMagentaBackground2,
+  tokens.colorPaletteTealBackground2
 ];
 
 export const NODE_RADIUS = 55;

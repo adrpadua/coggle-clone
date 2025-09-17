@@ -12,6 +12,10 @@ interface ConnectionProps {
 const Connection: React.FC<ConnectionProps> = ({ connection, from, to }) => {
   const pathData = useMemo(() => drawCurvedPath(from, to), [from, to]);
   const pathLength = useMemo(() => getPathLength(from, to), [from, to]);
+  const markerEnd = useMemo(
+    () => `url(#arrow-${to.color.replace('#', '')})`,
+    [to.color]
+  );
 
   return (
     <path
@@ -26,6 +30,7 @@ const Connection: React.FC<ConnectionProps> = ({ connection, from, to }) => {
       strokeDasharray={connection.animated ? pathLength : undefined}
       strokeDashoffset={connection.animated ? pathLength : undefined}
       pathLength={connection.animated ? pathLength : undefined}
+      markerEnd={markerEnd}
       style={
         connection.animated
           ? undefined

@@ -1,4 +1,5 @@
 import React, { useMemo, useRef } from 'react';
+import { tokens } from '@fluentui/react-components';
 
 import { COLORS } from '../../constants';
 import { useDragging } from '../../hooks/useDragging';
@@ -6,6 +7,7 @@ import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts';
 import { useMindMapState } from '../../hooks/useMindMapState';
 import { usePanning } from '../../hooks/usePanning';
 import type { Node as MindMapNode } from '../../types/mindmap.types';
+import type { ThemeMode } from '../../theme';
 import ConnectionGroup from '../Connection/ConnectionGroup';
 import SvgCanvas from '../Canvas/SvgCanvas';
 import SvgDefinitions from '../Canvas/SvgDefinitions';
@@ -14,7 +16,12 @@ import ZoomControls from '../Controls/ZoomControls';
 import Node from '../Node/Node';
 import NodeActions from '../Node/NodeActions';
 
-const MindMap: React.FC = () => {
+interface MindMapProps {
+  themeMode: ThemeMode;
+  onThemeChange: (mode: ThemeMode) => void;
+}
+
+const MindMap: React.FC<MindMapProps> = ({ themeMode, onThemeChange }) => {
   const svgRef = useRef<SVGSVGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -58,6 +65,11 @@ const MindMap: React.FC = () => {
     onResetView: resetView
   });
 
+  const selectedNodeData = useMemo(
+    () => nodes.find(node => node.id === selectedNode) ?? null,
+    [nodes, selectedNode]
+  );
+
   const nodeAnimations = useMemo(() => {
     const animatedNodes = new Set<string>();
     connections.forEach(connection => {
@@ -68,12 +80,28 @@ const MindMap: React.FC = () => {
     return animatedNodes;
   }, [connections]);
 
+  const isDarkMode = themeMode === 'dark';
+  const backgroundGradient = isDarkMode
+    ? `linear-gradient(180deg, ${tokens.colorNeutralBackground3} 0%, ${tokens.colorNeutralBackground1} 100%)`
+    : `linear-gradient(180deg, ${tokens.colorNeutralBackground2} 0%, ${tokens.colorNeutralBackground1} 100%)`;
+
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-screen bg-gradient-to-br from-gray-50 to-gray-100 overflow-hidden"
+      className="relative h-screen w-full overflow-hidden"
+      style={{ background: backgroundGradient, transition: 'background 0.3s ease' }}
     >
-      <Header />
+      <Header
+        selectedNodeLabel={selectedNodeData?.text}
+        hasSelection={Boolean(selectedNode)}
+        canDeleteSelection={Boolean(selectedNode && selectedNode !== 'root')}
+        onAddNode={() => addNode(selectedNode ?? 'root')}
+        onEditNode={() => selectedNode && startEditing(selectedNode)}
+        onDeleteNode={() => selectedNode && selectedNode !== 'root' && deleteNode(selectedNode)}
+        onResetView={resetView}
+        themeMode={themeMode}
+        onThemeChange={onThemeChange}
+      />
 
       <SvgCanvas
         svgRef={svgRef}
@@ -81,6 +109,7 @@ const MindMap: React.FC = () => {
         isDragging={Boolean(dragging)}
         isPanning={isPanning}
         onMouseDown={handleCanvasMouseDown}
+        themeMode={themeMode}
         definitions={<SvgDefinitions colors={COLORS} />}
       >
         <ConnectionGroup nodes={nodes} connections={connections} />

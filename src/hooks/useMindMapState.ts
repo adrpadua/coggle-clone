@@ -1,11 +1,12 @@
 import { useCallback, useState } from 'react';
 
+import { COLORS } from '../constants';
 import type { Connection, Node } from '../types/mindmap.types';
 import { NodeService } from '../services/nodeService';
 
 export const useMindMapState = () => {
   const [nodes, setNodes] = useState<Node[]>([
-    { id: 'root', text: 'Central Idea', x: 800, y: 450, parentId: null, color: '#6366F1' }
+    { id: 'root', text: 'Central Idea', x: 800, y: 450, parentId: null, color: COLORS[0] }
   ]);
   const [connections, setConnections] = useState<Connection[]>([]);
   const [selectedNode, setSelectedNode] = useState<string | null>(null);

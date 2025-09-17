@@ -8,12 +8,15 @@
 
 body {
   margin: 0;
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  background-color: #f1f5f9;
-  color: #0f172a;
+  font-family: var(--fontFamilyBase, 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif);
+  background-color: var(--colorNeutralBackground2, #f3f2f1);
+  color: var(--colorNeutralForeground1, #323130);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
 #root {
   width: 100vw;
   height: 100vh;
+  background-color: var(--colorNeutralBackground1, #f3f2f1);
 }

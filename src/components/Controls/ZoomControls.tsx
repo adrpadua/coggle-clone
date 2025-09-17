@@ -1,5 +1,6 @@
 import React from 'react';
-import { Minus, Plus } from 'lucide-react';
+import { Button, Card, tokens, Tooltip } from '@fluentui/react-components';
+import { ArrowClockwiseRegular, ZoomInRegular, ZoomOutRegular } from '@fluentui/react-icons';
 
 import type { ViewBox } from '../../types/mindmap.types';
 
@@ -10,37 +11,46 @@ interface ZoomControlsProps {
 }
 
 const ZoomControls: React.FC<ZoomControlsProps> = ({ viewBox, setViewBox, onReset }) => (
-  <div className="absolute bottom-6 right-6 flex flex-col gap-2">
-    <button
-      onClick={() =>
-        setViewBox(prev => ({
-          ...prev,
-          width: prev.width * 0.9,
-          height: prev.height * 0.9
-        }))
-      }
-      className="bg-white rounded-lg p-2 shadow-lg hover:bg-slate-50 transition-colors"
+  <div className="absolute bottom-6 right-6 z-10">
+    <Card
+      appearance="filled"
+      className="flex flex-col shadow-lg"
+      style={{
+        borderRadius: tokens.borderRadiusMedium,
+        padding: tokens.spacingVerticalS,
+        gap: tokens.spacingVerticalXS
+      }}
     >
-      <Plus size={20} className="text-slate-700" />
-    </button>
-    <button
-      onClick={onReset}
-      className="bg-white rounded-lg p-2 shadow-lg hover:bg-slate-50 transition-colors text-sm font-medium text-slate-700"
-    >
-      Reset
-    </button>
-    <button
-      onClick={() =>
-        setViewBox(prev => ({
-          ...prev,
-          width: prev.width * 1.1,
-          height: prev.height * 1.1
-        }))
-      }
-      className="bg-white rounded-lg p-2 shadow-lg hover:bg-slate-50 transition-colors"
-    >
-      <Minus size={20} className="text-slate-700" />
-    </button>
+      <Tooltip relationship="label" content="Zoom in">
+        <Button
+          appearance="secondary"
+          icon={<ZoomInRegular />}
+          onClick={() =>
+            setViewBox(prev => ({
+              ...prev,
+              width: prev.width * 0.9,
+              height: prev.height * 0.9
+            }))
+          }
+        />
+      </Tooltip>
+      <Tooltip relationship="label" content="Reset view">
+        <Button appearance="transparent" icon={<ArrowClockwiseRegular />} onClick={onReset} />
+      </Tooltip>
+      <Tooltip relationship="label" content="Zoom out">
+        <Button
+          appearance="secondary"
+          icon={<ZoomOutRegular />}
+          onClick={() =>
+            setViewBox(prev => ({
+              ...prev,
+              width: prev.width * 1.1,
+              height: prev.height * 1.1
+            }))
+          }
+        />
+      </Tooltip>
+    </Card>
   </div>
 );
 
