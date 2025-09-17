@@ -1,30 +1,13 @@
 import React from 'react';
-import {
-  Body1Strong,
-  Button,
-  Card,
-  Caption1,
-  Switch,
-  tokens,
-  Tooltip
-} from '@fluentui/react-components';
-import {
-  AddCircle24Regular,
-  ArrowClockwise24Regular,
-  Delete24Regular,
-  Edit24Regular
-} from '@fluentui/react-icons';
+import { Body1Strong, Button, Card, Caption1, Switch, tokens, Tooltip } from '@fluentui/react-components';
+import { ArrowClockwise24Regular } from '@fluentui/react-icons';
 
 import type { ThemeMode } from '../../theme';
 
 interface HeaderProps {
   selectedNodeLabel?: string;
   hasSelection: boolean;
-  canDeleteSelection: boolean;
   themeMode: ThemeMode;
-  onAddNode: () => void;
-  onEditNode: () => void;
-  onDeleteNode: () => void;
   onResetView: () => void;
   onThemeChange: (mode: ThemeMode) => void;
 }
@@ -32,11 +15,7 @@ interface HeaderProps {
 const Header: React.FC<HeaderProps> = ({
   selectedNodeLabel,
   hasSelection,
-  canDeleteSelection,
   themeMode,
-  onAddNode,
-  onEditNode,
-  onDeleteNode,
   onResetView,
   onThemeChange
 }) => (
@@ -71,31 +50,6 @@ const Header: React.FC<HeaderProps> = ({
           className="flex flex-wrap items-center"
           style={{ gap: tokens.spacingHorizontalS }}
         >
-          <Tooltip relationship="label" content="Add a child node (Tab)">
-            <Button appearance="primary" icon={<AddCircle24Regular />} onClick={onAddNode}>
-              Add Node
-            </Button>
-          </Tooltip>
-          <Tooltip relationship="label" content="Rename the selected node (Enter)">
-            <Button
-              appearance="secondary"
-              icon={<Edit24Regular />}
-              onClick={onEditNode}
-              disabled={!hasSelection}
-            >
-              Edit
-            </Button>
-          </Tooltip>
-          <Tooltip relationship="label" content="Remove the selected branch (Delete)">
-            <Button
-              appearance="secondary"
-              icon={<Delete24Regular />}
-              onClick={onDeleteNode}
-              disabled={!canDeleteSelection}
-            >
-              Delete
-            </Button>
-          </Tooltip>
           <Tooltip relationship="label" content="Recentre view (Space)">
             <Button
               appearance="transparent"

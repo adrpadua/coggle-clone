@@ -134,10 +134,6 @@ const MindMap: React.FC<MindMapProps> = ({ themeMode, onThemeChange }) => {
       <Header
         selectedNodeLabel={selectedNodeData?.text}
         hasSelection={Boolean(selectedNode)}
-        canDeleteSelection={Boolean(selectedNode && selectedNode !== 'root')}
-        onAddNode={() => addNode(selectedNode ?? 'root')}
-        onEditNode={() => selectedNode && startEditing(selectedNode)}
-        onDeleteNode={() => selectedNode && selectedNode !== 'root' && deleteNode(selectedNode)}
         onResetView={resetView}
         themeMode={themeMode}
         onThemeChange={onThemeChange}
