@@ -1,0 +1,121 @@
+import React, { useMemo, useRef } from 'react';
+
+import { COLORS } from '../../constants';
+import { useDragging } from '../../hooks/useDragging';
+import { useKeyboardShortcuts } from '../../hooks/useKeyboardShortcuts';
+import { useMindMapState } from '../../hooks/useMindMapState';
+import { usePanning } from '../../hooks/usePanning';
+import type { Node as MindMapNode } from '../../types/mindmap.types';
+import ConnectionGroup from '../Connection/ConnectionGroup';
+import SvgCanvas from '../Canvas/SvgCanvas';
+import SvgDefinitions from '../Canvas/SvgDefinitions';
+import Header from '../Controls/Header';
+import ZoomControls from '../Controls/ZoomControls';
+import Node from '../Node/Node';
+import NodeActions from '../Node/NodeActions';
+
+const MindMap: React.FC = () => {
+  const svgRef = useRef<SVGSVGElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const {
+    nodes,
+    connections,
+    selectedNode,
+    editingNode,
+    editText,
+    addNode,
+    deleteNode,
+    startEditing,
+    saveEdit,
+    cancelEditing,
+    setNodes,
+    setSelectedNode,
+    setEditText
+  } = useMindMapState();
+
+  const { isPanning, viewBox, setViewBox, handleCanvasMouseDown, resetView } = usePanning({
+    svgRef,
+    onDeselect: () => setSelectedNode(null)
+  });
+
+  const { dragging, handleNodeMouseDown } = useDragging({
+    svgRef,
+    viewBox,
+    nodes,
+    setNodes,
+    onSelectNode: setSelectedNode
+  });
+
+  useKeyboardShortcuts({
+    selectedNode,
+    editingNode,
+    onAddNode: addNode,
+    onDeleteNode: deleteNode,
+    onStartEditing: startEditing,
+    onSaveEdit: saveEdit,
+    onCancelEditing: cancelEditing,
+    onResetView: resetView
+  });
+
+  const nodeAnimations = useMemo(() => {
+    const animatedNodes = new Set<string>();
+    connections.forEach(connection => {
+      if (connection.animated) {
+        animatedNodes.add(connection.to);
+      }
+    });
+    return animatedNodes;
+  }, [connections]);
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative w-full h-screen bg-gradient-to-br from-gray-50 to-gray-100 overflow-hidden"
+    >
+      <Header />
+
+      <SvgCanvas
+        svgRef={svgRef}
+        viewBox={viewBox}
+        isDragging={Boolean(dragging)}
+        isPanning={isPanning}
+        onMouseDown={handleCanvasMouseDown}
+        definitions={<SvgDefinitions colors={COLORS} />}
+      >
+        <ConnectionGroup nodes={nodes} connections={connections} />
+
+        <g>
+          {nodes.map((node: MindMapNode) => (
+            <g key={node.id}>
+              <Node
+                node={node}
+                isSelected={selectedNode === node.id}
+                isEditing={editingNode === node.id}
+                editText={editText}
+                animate={nodeAnimations.has(node.id)}
+                onMouseDown={handleNodeMouseDown}
+                onChangeEditText={event => setEditText(event.target.value)}
+                onSaveEdit={saveEdit}
+              />
+
+              {selectedNode === node.id && !editingNode && (
+                <NodeActions
+                  node={node}
+                  onAddChild={() => addNode(node.id)}
+                  onEdit={() => startEditing(node.id)}
+                  onDelete={() => deleteNode(node.id)}
+                  canDelete={node.id !== 'root'}
+                />
+              )}
+            </g>
+          ))}
+        </g>
+      </SvgCanvas>
+
+      <ZoomControls viewBox={viewBox} setViewBox={setViewBox} onReset={resetView} />
+    </div>
+  );
+};
+
+export default MindMap;
